@@ -745,8 +745,8 @@ def get_prelive_data():
 
     # 1. Replace with your actual Sheet ID and Tab Name
     sheet_id = "1dNI_Tzu3-Lm_StD0NF11wW2kIbEv9uurQ87VkGIHjP4"
-    shopee_brands = ['beeme','herbamojo','herbana','samyang','ona',
-                    'heavenly','deltomed','irishlab','kanbai','marzia','reniafriani',
+    shopee_brands = ['beeme','herbamojo','herbana','samyang',
+                    'heavenly','deltomed','irishlab','reniafriani',
                     'urbanx']
     tiktok_brands = ['beeme','herbana','samyang','airmancur','simba',
                     'deltomed','biarfit']
