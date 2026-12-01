@@ -1,0 +1,17 @@
+trial_and_test.ipynb
+brand_table.csv
+test.sql
+*.json
+.env
+database.py
+google.py
+credentials/
+datasets/
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+scripts/__pycache__/
+debug.py
+send_bday.py
+buzzwh_debug.py
