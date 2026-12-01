@@ -124,9 +124,9 @@ def buzzwh_weekly_pipeline():
         print("data successfully loaded to each brand gsheets")
 
     #4. define the order of tasks in the DAG
-    mindate = "2026-11-16"
-    start_date_weekly = "2026-11-16"
-    end_date_weekly = "2026-11-22"
+    mindate = "2026-11-23"
+    start_date_weekly = "2026-11-23"
+    end_date_weekly = "2026-11-30"
 
     extracted_data = extract()
     transformed_data = transform(extracted_data, mindate)
