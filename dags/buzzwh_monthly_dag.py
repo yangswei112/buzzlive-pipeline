@@ -31,14 +31,14 @@ default_args = {
 #4. define the tasks in the DAG
 def buzzwh_monthly_pipeline():
 
-    # update gmv in the database
-    @task()
-    def update_monthly():
-        shopee_report_path = '/mnt/c/datasets/shopee seller center/update/'
-        tiktok_report_path = '/mnt/c/datasets/tiktok seller center/update/'
+    # # update gmv in the database
+    # @task()
+    # def update_monthly():
+    #     shopee_report_path = '/mnt/c/datasets/shopee seller center/update/'
+    #     tiktok_report_path = '/mnt/c/datasets/tiktok seller center/update/'
 
-        update_shopee_sales(shopee_report_path)
-        update_tiktok_sales(tiktok_report_path)
+    #     update_shopee_sales(shopee_report_path)
+    #     update_tiktok_sales(tiktok_report_path)
 
     # update gmv in google sheets
     @task()
@@ -75,8 +75,8 @@ def buzzwh_monthly_pipeline():
         monthyear = 'aug-2026'
         """
         gs = GoogleSheetsConn()
-        brands = [
-                'Samyang']
+        brands = ['Deltomed','Heavenly Yogurt',
+              'Samyang','Herbana','Herbamojo']
         for brand in brands:
             FOLDER_ID_shopee = folder_path
             sheet_name_shopee = f"{brand}-gmv-shopee-{monthyear}"
@@ -91,7 +91,8 @@ def buzzwh_monthly_pipeline():
         monthyear = 'aug-2026'
         """
         gs = GoogleSheetsConn()
-        brands = ['Samyang']
+        brands = ['Deltomed',
+              'Medikon','Samyang','Herbana','Air Mancur','Simba Cereal','Biarfit']
         for brand in brands:
             FOLDER_ID_tiktok = folder_path
             sheet_name_tiktok = f"{brand}-gmv-tiktok-{monthyear}"
@@ -112,15 +113,16 @@ def buzzwh_monthly_pipeline():
         backup_database(monthyear=month) 
 
 #5. set the task dependencies
-    start_date = "2025-06-01"
-    end_date = "2025-06-30"
-    start_date_monthly = "2025-06-01"
-    end_date_monthly = "2025-06-30"
-    monthyear = "Junetrial2025"
-    folder_path = "1ZAJQdY0mqOZHvfQwiQjEkLEqG4A2UZPX"
-    month = "Junetrial2025"
+    start_date = "2026-11-01"
+    end_date = "2026-11-30"
+    start_date_monthly = "2026-11-01"
+    end_date_monthly = "2026-11-30"
+    monthyear = "nov-2026"
+    folder_path_shopee = "1n3zbFC0biyrQWTBjbtrOlHPh9Cw4b8jF"
+    folder_path_tiktok = "1rS78gVQRBjWc5oqbd3cRaLUq-7voSeAe"
+    month = "Nov2026"
 
-    update_monthly() >> [update_gmv_in_google_sheets(start_date, end_date), load_raw_komisi_shopee_all(start_date, end_date, monthyear, folder_path), load_raw_komisi_tiktok_all(start_date, end_date, monthyear, folder_path), load_shopee_seller_to_sheet(start_date_monthly, end_date_monthly), backup_db(month)]
+    update_gmv_in_google_sheets(start_date, end_date) >> load_raw_komisi_shopee_all(start_date, end_date, monthyear, folder_path_shopee) >> load_raw_komisi_tiktok_all(start_date, end_date, monthyear, folder_path_tiktok) >> load_shopee_seller_to_sheet(start_date_monthly, end_date_monthly) >> backup_db(month)
 
 #6. instantiate the DAG
 buzzwh_monthly_pipeline_dag = buzzwh_monthly_pipeline()
