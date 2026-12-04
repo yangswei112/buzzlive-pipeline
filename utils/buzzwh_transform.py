@@ -169,8 +169,8 @@ def tiktok_transform_vers1(trial):
                                         'Average Price (S$)': 'live_avg_price',
                                         'Unique customers': 'Customers',
                                         'LIVE-attributed items sold': 'ItemsSold',
-                                        'LIVE GMV (S$)': 'live_direct_gmv',
-                                        'LIVE-attributed GMV (S$)': 'live_gross_revenue',
+                                        'LIVE GMV (S$)': 'live_gross_revenue',
+                                        'LIVE-attributed GMV (S$)': 'live_direct_gmv',
                                         'Duration': 'Duration',
                                         'Launched Time': 'StartTime',
                                         'Creator': 'LivestreamCreator'}
@@ -196,8 +196,8 @@ def tiktok_transform_vers1(trial):
                                         'Average Price (Rp)': 'live_avg_price',
                                         'Unique customers': 'Customers',
                                         'LIVE-attributed items sold': 'ItemsSold',
-                                        'LIVE GMV (Rp)': 'live_direct_gmv',
-                                        'LIVE-attributed GMV (Rp)': 'live_gross_revenue',
+                                        'LIVE GMV (Rp)': 'live_gross_revenue',
+                                        'LIVE-attributed GMV (Rp)': 'live_direct_gmv',
                                         'Duration': 'Duration',
                                         'Launched Time': 'StartTime',
                                         'Creator': 'LivestreamCreator'}

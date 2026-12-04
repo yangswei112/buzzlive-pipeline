@@ -127,8 +127,8 @@ def get_silver_data_tiktok(start_date: str, end_date: str, brand_name: str) -> p
     """
     query_silver_tiktok = text("""
         SELECT
-        CreatorId, LivestreamCreator, StartTime, Duration, live_gross_revenue AS Live-attributed GMV, OrdersPaidFor, ItemsSold, Customers, live_avg_price,
-        CTOR, live_direct_gmv, Viewers, Views, AvgViewDuration, Comments, Shares, Likes, NewFollowers, ProductImpressions, ProductClicks, CTR
+        CreatorId, LivestreamCreator, StartTime, Duration, live_direct_gmv AS LiveattributedGMV, OrdersPaidFor, ItemsSold, Customers, live_avg_price,
+        CTOR, live_gross_revenue AS LiveGMV, Viewers, Views, AvgViewDuration, Comments, Shares, Likes, NewFollowers, ProductImpressions, ProductClicks, CTR
         FROM silver.tiktok_livestreaming
         WHERE live_start_date BETWEEN :start AND :end
         AND CreatorId = (SELECT brand_id FROM silver.brand_info WHERE brand_name=:brand AND platform='Tiktok')
@@ -257,7 +257,7 @@ def update_tiktok_sales(tiktok_path: str):
     cols = [
         "CreatorId",
         "StartTime",
-        "live_gross_revenue",
+        "live_direct_gmv",
         "OrdersPaidFor",
         "ItemsSold",
         "Customers",
@@ -266,7 +266,7 @@ def update_tiktok_sales(tiktok_path: str):
 
     params_list = [
         {
-            "row1": row.live_gross_revenue,
+            "row1": row.live_direct_gmv,
             "row2": row.OrdersPaidFor,
             "row3": row.ItemsSold,
             "row4": row.Customers,
@@ -279,7 +279,7 @@ def update_tiktok_sales(tiktok_path: str):
     # 2. Execute all updates inside a single session & transaction
     query_update_sales_tiktok = text("""
         UPDATE silver.tiktok_livestreaming
-        SET live_gross_revenue = :row1,
+        SET live_direct_gmv = :row1,
             OrdersPaidFor = :row2,
             ItemsSold = :row3,
             Customers = :row4
