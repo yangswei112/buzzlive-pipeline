@@ -747,9 +747,11 @@ def get_prelive_data():
     sheet_id = "1dNI_Tzu3-Lm_StD0NF11wW2kIbEv9uurQ87VkGIHjP4"
     shopee_brands = ['beeme','herbamojo','herbana','samyang',
                     'heavenly','deltomed','irishlab','reniafriani',
-                    'urbanx']
+                    'urbanx', '109pillow']
+ 
     tiktok_brands = ['beeme','herbana','samyang','airmancur','simba',
-                    'deltomed','biarfit']
+                    'deltomed','biarfit','rapatech','qigerie','sandisk','indoteknik 77',
+                      'paloma','buds organics','evaluna','kouo']
 
     mapping_ids_tiktok = {'beeme':'6807765550317208577',
                               'herbana':'7112304615630586906',
@@ -757,7 +759,15 @@ def get_prelive_data():
                               'airmancur':'7065096069994513409',
                               'simba':'7088910145409123330',
                             'deltomed':'7155695311490941979',
-                            'biarfit':'7067422620690514970'}
+                            'biarfit':'7067422620690514970',
+                            'rapatech':'7695438748833809416',
+                              'qigerie':'7082269534070326298',
+                              'sandisk':'7502321828334748690',
+                              'indoteknik 77':'7698974881266746376',
+                              'paloma':'7697185904121922578',
+                              'buds organics':'7366114040525784069',
+                              'evaluna':'7704205281600750644',
+                              'kouo':'7079451954968118277'}
     df_tiktok = []
     df_shopee = []
     for brand in shopee_brands:
