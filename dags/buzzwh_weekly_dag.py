@@ -101,13 +101,10 @@ def buzzwh_weekly_pipeline():
     @task()
     def load_silver_to_sheets(start_date_weekly, end_date_weekly):
         brand_gsheet_dct = {
-        'Ortuseight': 'ORTUSEIGHT REPORT 2026 (NEW)',
         'Beeme': "BEEME REPORT 2026 (NEW)",
-        'Bloomlab': 'BLOOMLAB REPORT 2026 (NEW)',
         'Deltomed': 'DELTOMED REPORT 2026',
         'Heavenly Yogurt': 'HEAVENLY YOGURT REPORT 2026 (NEW)',
         'Biarfit': 'MEDIKON REPORT 2026 (NEW)',
-        'Ona Indonesia': 'ONA INDONESIA REPORT 2026 (NEW)',
         'Samyang': 'SAMYANG FOOD INDONESIA REPORT 2026 (NEW)',
         'Herbana': 'HERBANA REPORT 2026 (NEW)',
         'Herbamojo': 'HERBAMOJO REPORT 2026 (NEW)',
@@ -124,9 +121,9 @@ def buzzwh_weekly_pipeline():
         print("data successfully loaded to each brand gsheets")
 
     #4. define the order of tasks in the DAG
-    mindate = "2026-11-23"
-    start_date_weekly = "2026-11-23"
-    end_date_weekly = "2026-11-30"
+    mindate = "2026-12-01"
+    start_date_weekly = "2026-12-01"
+    end_date_weekly = "2026-12-06"
 
     extracted_data = extract()
     transformed_data = transform(extracted_data, mindate)
