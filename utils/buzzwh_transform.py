@@ -664,185 +664,185 @@ def update_tiktok_sales(tiktok_path: str, connection_db: str):
     print("ALL THE TIKTOK SALES DATA HAVE BEEN UPDATED ON DATABASE")
 
 
-def load_to_db(connection_string: str, start_date: str, end_date: str):
-    """
-    to load shopee & tiktok data to database
-    """
-    conn = pyodbc.connect(connection_string)
-    cursor = conn.cursor()
-    query = f"""
-            EXEC bronze.load_info;
-            EXEC bronze.load_tiktok;
-            EXEC bronze.load_shopee;
-            EXEC silver.load_info;
-            EXEC silver.load_tiktok;
-            EXEC silver.load_shopee;
-            EXEC silver.filter_brand_tiktok @start_date='{start_date}', @end_date='{end_date}';
-            EXEC silver.filter_brand_shopee @start_date='{start_date}', @end_date='{end_date}';
-        """
-    cursor.execute(query)
-    conn.commit()
-    cursor.close()
+# def load_to_db(connection_string: str, start_date: str, end_date: str):
+#     """
+#     to load shopee & tiktok data to database
+#     """
+#     conn = pyodbc.connect(connection_string)
+#     cursor = conn.cursor()
+#     query = f"""
+#             EXEC bronze.load_info;
+#             EXEC bronze.load_tiktok;
+#             EXEC bronze.load_shopee;
+#             EXEC silver.load_info;
+#             EXEC silver.load_tiktok;
+#             EXEC silver.load_shopee;
+#             EXEC silver.filter_brand_tiktok @start_date='{start_date}', @end_date='{end_date}';
+#             EXEC silver.filter_brand_shopee @start_date='{start_date}', @end_date='{end_date}';
+#         """
+#     cursor.execute(query)
+#     conn.commit()
+#     cursor.close()
 
-    print('data has been loaded to database')
+#     print('data has been loaded to database')
 
 
-def get_raw_data_from_db(connection_string: str, start_date: str, end_date: str) -> pd.DataFrame:
-    """
-    to get raw data from database
-    """
-    conn = pyodbc.connect(connection_string)
-    query_raw_shopee = f"""
-            SELECT * FROM gold.ShopeeRawDataForHR
-            WHERE live_start_date BETWEEN '{start_date}' AND '{end_date}';
-    """
+# def get_raw_data_from_db(connection_string: str, start_date: str, end_date: str) -> pd.DataFrame:
+#     """
+#     to get raw data from database
+#     """
+#     conn = pyodbc.connect(connection_string)
+#     query_raw_shopee = f"""
+#             SELECT * FROM gold.ShopeeRawDataForHR
+#             WHERE live_start_date BETWEEN '{start_date}' AND '{end_date}';
+#     """
 
-    query_raw_tiktok = f"""
-            SELECT * FROM gold.TiktokRawDataForHR
-            WHERE live_start_date BETWEEN '{start_date}' AND '{end_date}';
-    """
+#     query_raw_tiktok = f"""
+#             SELECT * FROM gold.TiktokRawDataForHR
+#             WHERE live_start_date BETWEEN '{start_date}' AND '{end_date}';
+#     """
 
-    df_raw_shopee = pd.read_sql_query(query_raw_shopee, conn)
-    df_raw_tiktok = pd.read_sql_query(query_raw_tiktok, conn)
-    df_raw_tiktok.rename(columns={'LivestreamCreator':'LivestreamName'}, inplace=True)
-    df_raw = pd.concat([df_raw_shopee,df_raw_tiktok])
+#     df_raw_shopee = pd.read_sql_query(query_raw_shopee, conn)
+#     df_raw_tiktok = pd.read_sql_query(query_raw_tiktok, conn)
+#     df_raw_tiktok.rename(columns={'LivestreamCreator':'LivestreamName'}, inplace=True)
+#     df_raw = pd.concat([df_raw_shopee,df_raw_tiktok])
     
-    conn.close()
+#     conn.close()
 
-    print('raw data has been retrieved from database')
+#     print('raw data has been retrieved from database')
 
-    return df_raw
+#     return df_raw
 
-def load_to_bigquery(df: pd.DataFrame, table_id: str):
-    """
-    to load dataframe to bigquery
-    """
-    client = bigquery.Client()
-    job = client.load_table_from_dataframe(df, table_id)
-    job.result()  # Wait for the job to complete.
-    print(f"Loaded {job.output_rows} rows into {table_id}.")
+# def load_to_bigquery(df: pd.DataFrame, table_id: str):
+#     """
+#     to load dataframe to bigquery
+#     """
+#     client = bigquery.Client()
+#     job = client.load_table_from_dataframe(df, table_id)
+#     job.result()  # Wait for the job to complete.
+#     print(f"Loaded {job.output_rows} rows into {table_id}.")
 
-def get_gold_silver_data(connection_string: str, start_date: str, end_date: str) -> pd.DataFrame:
-    """
-    to get gold silver data from database
-    """
-    conn = pyodbc.connect(connection_string)
-    query_gold_silver_shopee = f"""
-            SELECT * FROM gold.WeeklyShopeeLive
-            WHERE Date BETWEEN '{start_date}' AND '{end_date}'
-            AND Studio = 'Klaten'
-            ORDER BY Brand, Date, StartLive ASC;
-    """
-    query_gold_silver_tiktok = f"""
-            SELECT * FROM gold.WeeklyTiktokLive
-            WHERE Date BETWEEN '{start_date}' AND '{end_date}'
-            AND Studio = 'Klaten'
-            ORDER BY Brand, Date, StartLive ASC;
-    """
+# def get_gold_silver_data(connection_string: str, start_date: str, end_date: str) -> pd.DataFrame:
+#     """
+#     to get gold silver data from database
+#     """
+#     conn = pyodbc.connect(connection_string)
+#     query_gold_silver_shopee = f"""
+#             SELECT * FROM gold.WeeklyShopeeLive
+#             WHERE Date BETWEEN '{start_date}' AND '{end_date}'
+#             AND Studio = 'Klaten'
+#             ORDER BY Brand, Date, StartLive ASC;
+#     """
+#     query_gold_silver_tiktok = f"""
+#             SELECT * FROM gold.WeeklyTiktokLive
+#             WHERE Date BETWEEN '{start_date}' AND '{end_date}'
+#             AND Studio = 'Klaten'
+#             ORDER BY Brand, Date, StartLive ASC;
+#     """
 
-    df_gold_silver_shopee = pd.read_sql_query(query_gold_silver_shopee, conn)
-    df_gold_silver_tiktok = pd.read_sql_query(query_gold_silver_tiktok, conn)
-    df_merged_gold_silver = pd.concat([df_gold_silver_shopee, df_gold_silver_tiktok])
+#     df_gold_silver_shopee = pd.read_sql_query(query_gold_silver_shopee, conn)
+#     df_gold_silver_tiktok = pd.read_sql_query(query_gold_silver_tiktok, conn)
+#     df_merged_gold_silver = pd.concat([df_gold_silver_shopee, df_gold_silver_tiktok])
     
-    conn.close()
+#     conn.close()
 
-    print('gold silver data has been retrieved from database')
+#     print('gold silver data has been retrieved from database')
 
-    return df_merged_gold_silver
+#     return df_merged_gold_silver
 
-def load_to_google_sheets(df: pd.DataFrame, spreadsheet_name: str, worksheet_name: str):
-    """
-    to load dataframe to google sheets
-    """
-    gc = gspread.service_account(filename="C:\\Users\\ASUS\\Documents\\Data Engineering\\BuzzliveWarehouse\\gcp-keys\\hashent-410002-1f512c3626a9.json")
-    spreadsheet = gc.open(spreadsheet_name)
-    worksheet = spreadsheet.worksheet(worksheet_name)
-    worksheet.clear()  # Clear existing content in the worksheet
-    set_with_dataframe(worksheet, df, row=1, col=1)  # Write the DataFrame to the worksheet
-    print("DataFrame has been loaded to Google Sheets.")
+# def load_to_google_sheets(df: pd.DataFrame, spreadsheet_name: str, worksheet_name: str):
+#     """
+#     to load dataframe to google sheets
+#     """
+#     gc = gspread.service_account(filename="C:\\Users\\ASUS\\Documents\\Data Engineering\\BuzzliveWarehouse\\gcp-keys\\hashent-410002-1f512c3626a9.json")
+#     spreadsheet = gc.open(spreadsheet_name)
+#     worksheet = spreadsheet.worksheet(worksheet_name)
+#     worksheet.clear()  # Clear existing content in the worksheet
+#     set_with_dataframe(worksheet, df, row=1, col=1)  # Write the DataFrame to the worksheet
+#     print("DataFrame has been loaded to Google Sheets.")
 
-def get_silver_data_shopee(connection_string: str, start_date: str, end_date: str, brand_name: str) -> pd.DataFrame:
-    """
-    to get silver shopee data from database
-    """
-    conn = pyodbc.connect(connection_string)
-    query_silver_shopee = f"""
-            SELECT * FROM silver.shopee_livestreaming
-            WHERE live_start_date BETWEEN '{start_date}' AND '{end_date}'
-            AND UserId = (SELECT brand_id FROM silver.brand_info WHERE brand_name='{brand_name}' AND platform='Shopee')
-            AND Studio = 'Klaten'
-            ORDER BY StartTime;
-    """
+# def get_silver_data_shopee(connection_string: str, start_date: str, end_date: str, brand_name: str) -> pd.DataFrame:
+#     """
+#     to get silver shopee data from database
+#     """
+#     conn = pyodbc.connect(connection_string)
+#     query_silver_shopee = f"""
+#             SELECT * FROM silver.shopee_livestreaming
+#             WHERE live_start_date BETWEEN '{start_date}' AND '{end_date}'
+#             AND UserId = (SELECT brand_id FROM silver.brand_info WHERE brand_name='{brand_name}' AND platform='Shopee')
+#             AND Studio = 'Klaten'
+#             ORDER BY StartTime;
+#     """
 
-    df_silver_shopee = pd.read_sql_query(query_silver_shopee, conn)
+#     df_silver_shopee = pd.read_sql_query(query_silver_shopee, conn)
     
-    conn.close()
+#     conn.close()
 
-    print('silver shopee data has been retrieved from database')
+#     print('silver shopee data has been retrieved from database')
 
-    return df_silver_shopee
+#     return df_silver_shopee
 
-def get_silver_data_tiktok(connection_string: str, start_date: str, end_date: str, brand_name: str) -> pd.DataFrame:
-    """
-    to get silver tiktok data from database
-    """
-    conn = pyodbc.connect(connection_string)
-    query_silver_tiktok = f"""
-            SELECT * FROM silver.tiktok_livestreaming
-            WHERE live_start_date BETWEEN '{start_date}' AND '{end_date}'
-            AND CreatorId = (SELECT brand_id FROM silver.brand_info WHERE brand_name='{brand_name}' AND platform='Tiktok')
-            AND Studio = 'Klaten'
-            ORDER BY StartTime;
-    """
+# def get_silver_data_tiktok(connection_string: str, start_date: str, end_date: str, brand_name: str) -> pd.DataFrame:
+#     """
+#     to get silver tiktok data from database
+#     """
+#     conn = pyodbc.connect(connection_string)
+#     query_silver_tiktok = f"""
+#             SELECT * FROM silver.tiktok_livestreaming
+#             WHERE live_start_date BETWEEN '{start_date}' AND '{end_date}'
+#             AND CreatorId = (SELECT brand_id FROM silver.brand_info WHERE brand_name='{brand_name}' AND platform='Tiktok')
+#             AND Studio = 'Klaten'
+#             ORDER BY StartTime;
+#     """
 
-    df_silver_tiktok = pd.read_sql_query(query_silver_tiktok, conn)
+#     df_silver_tiktok = pd.read_sql_query(query_silver_tiktok, conn)
     
-    conn.close()
+#     conn.close()
 
-    print('silver tiktok data has been retrieved from database')
+#     print('silver tiktok data has been retrieved from database')
 
-    return df_silver_tiktok
+#     return df_silver_tiktok
 
-# Database backups
-def backup_database(connection_string: str, monthyear: str):
-    """
-    to backup database to a specified path
-    """
-    conn = pyodbc.connect(connection_string)
-    cursor = conn.cursor()
-    query_backup = f"""
-                BACKUP DATABASE BuzzliveWarehouse
-                TO DISK = 'C:\SQLBackups\BuzzliveWarehouse-{monthyear}.bak'
-                WITH FORMAT,
-                MEDIANAME = 'SQLServerBackups',
-                NAME = 'Full Backup of BuzzliveWarehouse';
-                    """
-    cursor.execute(query_backup)
-    conn.commit()
-    cursor.close()
-    print('database has been backed up')
+# # Database backups
+# def backup_database(connection_string: str, monthyear: str):
+#     """
+#     to backup database to a specified path
+#     """
+#     conn = pyodbc.connect(connection_string)
+#     cursor = conn.cursor()
+#     query_backup = f"""
+#                 BACKUP DATABASE BuzzliveWarehouse
+#                 TO DISK = 'C:\SQLBackups\BuzzliveWarehouse-{monthyear}.bak'
+#                 WITH FORMAT,
+#                 MEDIANAME = 'SQLServerBackups',
+#                 NAME = 'Full Backup of BuzzliveWarehouse';
+#                     """
+#     cursor.execute(query_backup)
+#     conn.commit()
+#     cursor.close()
+#     print('database has been backed up')
 
-def get_shopee_seller_data(connection_string: str, start_date: str, end_date: str) -> pd.DataFrame:
-    """
-    to get shopee seller data from database
-    """
-    conn = pyodbc.connect(connection_string)
-    query_shopee_seller = f"""
-            SELECT * FROM silver.shopee_livestreaming
-            LEFT JOIN silver.brand_info ON silver.shopee_livestreaming.UserId = silver.brand_info.brand_id
-            WHERE live_start_date BETWEEN '{start_date}' AND '{end_date}'
-            AND Studio = 'Klaten'
-            AND brand_category = 'Shopee SMS'
-            ORDER BY brand_name, live_start_date, live_start_time;
-    """
+# def get_shopee_seller_data(connection_string: str, start_date: str, end_date: str) -> pd.DataFrame:
+#     """
+#     to get shopee seller data from database
+#     """
+#     conn = pyodbc.connect(connection_string)
+#     query_shopee_seller = f"""
+#             SELECT * FROM silver.shopee_livestreaming
+#             LEFT JOIN silver.brand_info ON silver.shopee_livestreaming.UserId = silver.brand_info.brand_id
+#             WHERE live_start_date BETWEEN '{start_date}' AND '{end_date}'
+#             AND Studio = 'Klaten'
+#             AND brand_category = 'Shopee SMS'
+#             ORDER BY brand_name, live_start_date, live_start_time;
+#     """
 
-    df_shopee_seller = pd.read_sql_query(query_shopee_seller, conn)
+#     df_shopee_seller = pd.read_sql_query(query_shopee_seller, conn)
     
-    conn.close()
+#     conn.close()
 
-    print('shopee seller data has been retrieved from database')
+#     print('shopee seller data has been retrieved from database')
 
-    return df_shopee_seller
+#     return df_shopee_seller
 
 def get_prelive_data():
     """
@@ -856,7 +856,7 @@ def get_prelive_data():
                     'urbanx', '109pillow']
  
     tiktok_brands = ['beeme','herbana','samyang','airmancur','simba',
-                    'deltomed','biarfit','rapatech','qigerie','sandisk','indoteknik 77',
+                    'deltomed','biarfit','rapa tech','qigerie','sandisk','indoteknik 77',
                       'paloma','buds organics','evaluna','kouo']
 
     mapping_ids_tiktok = {'beeme':'6807765550317208577',
@@ -866,7 +866,7 @@ def get_prelive_data():
                               'simba':'7088910145409123330',
                             'deltomed':'7155695311490941979',
                             'biarfit':'7067422620690514970',
-                            'rapatech':'7695438748833809416',
+                            'rapa tech':'7695438748833809416',
                               'qigerie':'7082269534070326298',
                               'sandisk':'7502321828334748690',
                               'indoteknik 77':'7698974881266746376',
