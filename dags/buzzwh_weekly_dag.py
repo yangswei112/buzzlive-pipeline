@@ -50,9 +50,14 @@ def buzzwh_weekly_pipeline():
         """
         result_path = '/mnt/c/datasets/result/'
         extracted_shopee_path, extracted_tiktok_path = extracted_paths
-
-        shopee_transform_action(extracted_shopee_path, result_path, min_date=mindate)
-        tiktok_transform_action(extracted_tiktok_path, result_path, min_date=mindate)
+        if shopee_validation(extracted_shopee_path):
+            shopee_transform_action(extracted_shopee_path, result_path, min_date=mindate)
+        else:
+            raise ValueError("Shopee data validation failed. Please check the extracted data.")
+        if tiktok_validation(extracted_tiktok_path):
+            tiktok_transform_action(extracted_tiktok_path, result_path, min_date=mindate)
+        else:
+            raise ValueError("TikTok data validation failed. Please check the extracted data.")
 
     # LOAD
     @task()

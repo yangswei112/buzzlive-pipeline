@@ -10,10 +10,92 @@ from gspread_dataframe import set_with_dataframe
 import urllib.parse
 
 
+def shopee_validation(shopee_path: str):
+    """
+    to validate shopee livestream data before transforming
+    """
+    shopee_file_names = os.listdir(shopee_path)
+    count_file = 0
+    required_columns_eng = ['Data Period', 'User Id','No.','Livestream Name','Start Time',
+                            'Duration:','Engaged Viewers','Comments','ATC','Avg. Viewing Duration',
+                            'Viewers','Orders(Placed Order)','Orders(Confirmed Order)','Items Sold(Placed Order)',
+                            'Items Sold(Confirmed Order)','Sales(Placed Order)','Sales(Confirmed Order)']
+        
+    required_columns_ind = ['Periode Data','User Id','No.','Nama Livestream','Start Time','Durasi:',
+                            'Penonton Aktif','Komentar','Tambah ke Keranjang','Rata-rata durasi ditonton',
+                            'Penonton','Pesanan(Pesanan Dibuat)','Pesanan(Pesanan Siap Dikirim)',
+                            'Produk Terjual(Pesanan Dibuat)','Produk Terjual(Pesanan Siap Dikirim)',
+                            'Penjualan(Pesanan Dibuat)','Penjualan(Pesanan Siap Dikirim)']
+    for file in shopee_file_names:
+        try:
+            loaded_file = pd.read_excel(shopee_path+file)
+        except Exception as e:
+            raise ValueError(f"Error occurred while reading file '{file}': {e}")
+        else:
+            count_col = 0
+            for col in loaded_file.columns:
+                if col in required_columns_eng or col in required_columns_ind:
+                    count_col += 1
+                else:
+                    raise ValueError(f"Column '{col}' in the file '{file}' is not in the required columns list. Please check the column names in the input data.")
+            if count_col == len(required_columns_eng):
+                count_file += 1
+            else:
+                raise ValueError(f"File '{file}' does not have the required columns. Please check the column names in the input data.")
+    if count_file == len(shopee_file_names):
+        return True
+    else:
+        return False
+
+def tiktok_validation(tiktok_path: str):
+    """
+    to validate tiktok livestream data before transforming
+    """
+    tiktok_file_names = os.listdir(tiktok_path)
+    count_file = 0
+    required_columns_eng = ['Creator ID','Product Clicks','Product Impressions','Shares','Comments',
+                            'LIVE likes','Average viewing duration (LIVE streams)','New followers (Creator video)',
+                            'Viewers','Views','Orders Paid','Average Price (Rp)','Unique customers',
+                            'LIVE-attributed items sold','LIVE GMV (Rp)','LIVE-attributed GMV (Rp)',
+                            'Duration','Launched Time','Creator','Nickname', 'Products added','Different Products Sold',
+                            'LIVE indirect GMV (Rp)','Orders created','LIVE items sold','LIVE indirect items sold',
+                            'CTR','CTOR']
+    
+    required_columns_ind = ['ID Kreator','Klik Produk','Produk Dilihat','Live Dibagikan','Komentar',
+                            'Suka pada LIVE','Durasi menonton rata-rata (Siaran LIVE)','Pengikut baru (Video kreator)',
+                            'Penonton','Live Stream Dilihat','Pesanan Dibayar','Harga Rata-Rata (Rp)',
+                            'Pembeli unik','Produk yang terjual melalui LIVE','GMV dari LIVE (Rp)',
+                            'GMV LIVE (Rp)','Durasi','Waktu Live','Kreator','Nama panggilan', 'Produk yang ditambahkan',
+                            'Produk Terjual','GMV tidak langsung dari LIVE (Rp)','Pemesanan',
+                            'Produk yang terjual dari LIVE','Produk yang terjual dari LIVE secara tidak langsung',
+                            'CTR','CTOR']
+    for file in tiktok_file_names:
+        try:
+            loaded_file = pd.read_excel(tiktok_path+file, skiprows=2, sheet_name='Sheet1')
+        except Exception as e:
+                    raise ValueError(f"Error occurred while reading file '{file}': {e}")
+        
+        else:
+            count_col = 0
+            for col in loaded_file.columns:
+                if col in required_columns_eng or col in required_columns_ind:
+                    count_col += 1
+                else:
+                    raise ValueError(f"Column '{col}' in the file '{file}' is not in the required columns list. Please check the column names in the input data.")
+            if count_col == len(required_columns_eng):
+                count_file += 1
+            else:
+                raise ValueError(f"File '{file}' does not have the required columns. Please check the column names in the input data.")
+    if count_file == len(tiktok_file_names):
+        return True
+    else:
+        return False
+
 def shopee_transform(trial):
     """
     converting and standardizing every column in shopee livestream
     """
+    count_step = 0
     # STEP 1 - matching all the column names
     try:
         print('STEP 1 PROCESS STARTS')
@@ -58,6 +140,7 @@ def shopee_transform(trial):
                                      'Sales(Confirmed Order)': 'Sales_ConfirmedOrder'}
             trial = trial.rename(columns=shopee_rename_columns)
         print('STEP 1 PROCESS DONE, CONTINUE TO STEP 2')
+        count_step += 1
     except Exception as e:
         print('ERROR OCCURED DURING STEP 1 PROCESS. THE ERROR IS: ', e)
 
@@ -70,6 +153,7 @@ def shopee_transform(trial):
             emoji.replace_emoji(x, replace=' ').split(' ')[-1].strip())
         trial['live_host_id'] = trial['live_host_id'].apply(lambda x: x.replace("", "NULL") if x == '' else x)
         print('STEP 2 PROCESS DONE, CONTINUE TO STEP 3')
+        count_step += 1
     except Exception as e:
         print('ERROR OCCURED DURING STEP 2 PROCESS. THE ERROR IS: ', e)
 
@@ -80,6 +164,7 @@ def shopee_transform(trial):
         trial['live_start_date'] = pd.to_datetime(trial['StartTime'], format="%d-%m-%Y %H:%M").apply(lambda x: x.date())
         trial['live_start_time'] = pd.to_datetime(trial['StartTime'], format="%d-%m-%Y %H:%M").apply(lambda x: round_to_nearest_hour(x).time())
         print('STEP 3 PROCESS DONE, CONTINUE TO STEP 4')
+        count_step += 1
     except Exception as e:
         print('ERROR OCCURED DURING STEP 3 PROCESS. THE ERROR IS: ', e)
 
@@ -89,6 +174,7 @@ def shopee_transform(trial):
         trial['live_duration'] = trial['Duration'].apply(
             lambda x: convert_into_minutes_duration(pd.to_datetime(x, format="%H:%M:%S").time()))
         print('STEP 4 PROCESS DONE, CONTINUE TO STEP 5')
+        count_step += 1
     except Exception as e:
         print('ERROR OCCURED DURING STEP 4 PROCESS. THE ERROR IS: ', e)
 
@@ -105,6 +191,7 @@ def shopee_transform(trial):
         trial['live_confirmed_items_sold'] = trial['ItemsSold_ConfirmedOrder'].apply(
             lambda x: convert_floated_numbers(x))
         print('STEP 5 PROCESS DONE, CONTINUE TO STEP 6')
+        count_step += 1
     except Exception as e:
         print('ERROR OCCURED DURING STEP 5 PROCESS. THE ERROR IS: ', e)
 
@@ -114,6 +201,7 @@ def shopee_transform(trial):
         trial['live_avg_viewing_duration'] = trial['AvgViewingDuration'].apply(
             lambda x: convert_into_seconds_duration(pd.to_datetime(x, format="%H:%M:%S").time()))
         print('STEP 6 PROCESS DONE, CONTINUE TO STEP 7')
+        count_step += 1
     except Exception as e:
         print('ERROR OCCURED DURING STEP 6 PROCESS. THE ERROR IS: ', e)
 
@@ -123,6 +211,7 @@ def shopee_transform(trial):
         trial["live_placed_sales"] = trial['Sales_PlacedOrder'].apply(lambda x: convert_sales(x))
         trial["live_confirmed_sales"] = trial['Sales_ConfirmedOrder'].apply(lambda x: convert_sales(x))
         print('STEP 7 PROCESS DONE, CONTINUE TO THE LAST STEP')
+        count_step += 1
     except Exception as e:
         print('ERROR OCCURED DURING STEP 7 PROCESS. THE ERROR IS: ', e)
 
@@ -131,18 +220,24 @@ def shopee_transform(trial):
         print('STEP 8 PROCESS STARTS')
         trial["Studio"] = '-'
         print('STEP 8 PROCESS DONE, ALL STEPS DONE')
+        count_step += 1
     except Exception as e:
         print('ERROR OCCURED DURING STEP 8 PROCESS. THE ERROR IS: ', e)
 
-    return trial
-
-
+    print("Total steps completed successfully:", count_step,"/8")
+    if count_step == 8:
+        print("all steps have been completed successfully")
+        return trial
+    else:
+        raise ValueError("Not all steps have been completed successfully. Please check the error messages above for more details.")
+    
 def tiktok_transform_vers1(trial):
     """
     converting and standardizing every column in tiktok livestream version I
     """
     # tiktok I
     # STEP 1 - matching all the column names
+    count_step = 0
     try:
         print('STEP 1 PROCESS STARTS')
         eng = 'Nickname'
@@ -231,6 +326,7 @@ def tiktok_transform_vers1(trial):
             trial = trial.drop(drop_col_tiktok1, axis=1)
             trial = trial.rename(columns=tiktok1_rename_columns)
         print('STEP 1 PROCESS DONE, CONTINUE TO NEXT STEP')
+        count_step += 1
     except Exception as e:
         print('ERROR OCCURED DURING STEP 1 PROCESS. THE ERROR IS: ', e)
 
@@ -240,6 +336,7 @@ def tiktok_transform_vers1(trial):
         trial['live_start_date'] = pd.to_datetime(trial['StartTime']).apply(lambda x: x.date())
         trial['live_start_time'] = pd.to_datetime(trial['StartTime']).apply(lambda x: round_to_nearest_hour(x).time())
         print('STEP 2 PROCESS DONE, CONTINUE TO NEXT STEP')
+        count_step += 1
     except Exception as e:
         print('ERROR OCCURED DURING STEP 2 PROCESS. THE ERROR IS: ', e)
 
@@ -248,6 +345,7 @@ def tiktok_transform_vers1(trial):
         print('STEP 3 PROCESS STARTS')
         trial['live_duration'] = trial['Duration'].apply(lambda x: convert_duration_tiktok(x))
         print('STEP 3 PROCESS DONE, CONTINUE TO NEXT STEP')
+        count_step += 1
     except Exception as e:
         print('ERROR OCCURED DURING STEP 3 PROCESS. THE ERROR IS: ', e)
 
@@ -257,6 +355,7 @@ def tiktok_transform_vers1(trial):
         trial['live_ctor'] = trial['CTOR'].apply(lambda x: float(x.strip("%")))
         trial['live_ctr'] = trial['CTR'].apply(lambda x: float(x.strip("%")))
         print('STEP 4 PROCESS DONE, CONTINUE TO NEXT STEP')
+        count_step += 1
     except Exception as e:
         print('ERROR OCCURED DURING STEP 4 PROCESS. THE ERROR IS: ', e)
 
@@ -265,6 +364,7 @@ def tiktok_transform_vers1(trial):
         print('STEP 5 PROCESS STARTS')
         trial["Studio"] = '-'
         print('STEP 5 PROCESS DONE, ALL STEPS DONE')
+        count_step += 1
     except Exception as e:
         print('ERROR OCCURED DURING STEP 5 PROCESS. THE ERROR IS: ', e)
 
@@ -299,10 +399,16 @@ def tiktok_transform_vers1(trial):
                                 'Studio']
         trial = trial[tiktok_column_order]
         print('STEP 6 PROCESS DONE, ALL STEPS DONE')
+        count_step += 1
     except Exception as e:
         print('ERROR OCCURED DURING STEP 6 PROCESS. THE ERROR IS: ', e)
 
-    return trial
+    print("Total steps completed successfully:", count_step,"/6")
+    if count_step == 6:
+        print("all steps have been completed successfully")
+        return trial
+    else:
+        raise ValueError("Not all steps have been completed successfully. Please check the error messages above for more details.")
 
 
 def tiktok_transform_vers2(trial):
